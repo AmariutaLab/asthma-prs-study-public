@@ -6,21 +6,20 @@ Contents:
   - Supplementary Note (full text preserved from Supplementary_Note_AUC_ceiling.docx)
   - Supplemental references section (placeholder — copy from manuscript when ready)
 
-Outputs (written to both):
+Output:
   - <repo>/09_ptrs-unified_model-evaluation/supplement/Document_S1_Supplemental_Information.docx
-  - /Users/nancyh/Desktop/Document_S1_Supplemental_Information.docx
+The Supplementary Note is read from NOTE_DOCX (default: supplement/Supplementary_Note_AUC_ceiling.docx).
 """
+import os
 import warnings; warnings.filterwarnings('ignore')
 from pathlib import Path
 from docx import Document
 from docx.shared import Pt, Inches, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
-DESKTOP = Path('/Users/nancyh/Desktop')
-REPO    = Path('/Users/nancyh/Desktop/asthma-prs-study-fresh/09_ptrs-unified_model-evaluation')
+REPO    = Path(__file__).resolve().parent
 SUPP    = REPO / 'supplement'; SUPP.mkdir(exist_ok=True)
-OUT_TARGETS = [SUPP / 'Document_S1_Supplemental_Information.docx',
-               DESKTOP / 'Document_S1_Supplemental_Information.docx']
+OUT_TARGETS = [SUPP / 'Document_S1_Supplemental_Information.docx']
 
 # =====================================================================
 # Key entries (paper's structure)
@@ -118,7 +117,7 @@ r = ph.add_run('Supplementary Note — Theoretical common-variant AUC ceiling')
 r.bold = True
 r.font.size = Pt(15)
 
-note_src = DESKTOP / 'Supplementary_Note_AUC_ceiling.docx'
+note_src = Path(os.environ.get('NOTE_DOCX', SUPP / 'Supplementary_Note_AUC_ceiling.docx'))
 if note_src.exists():
     src = Document(note_src)
     for para in src.paragraphs:
@@ -132,7 +131,7 @@ if note_src.exists():
         p = doc.add_paragraph()
         p.add_run(text)
 else:
-    doc.add_paragraph('[Supplementary_Note_AUC_ceiling.docx not found on Desktop — copy the note here.]')
+    doc.add_paragraph('[Supplementary_Note_AUC_ceiling.docx not found — set NOTE_DOCX or copy the note here.]')
 
 doc.add_page_break()
 
