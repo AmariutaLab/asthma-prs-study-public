@@ -50,8 +50,7 @@ Round 2: `build_wb_ct.py` → `stage1.sbatch` (`core_v4.sh` for whole blood, `co
 
 **supp-tables/** — `refit_scan_best.py` (`refit.sbatch`) → `build_s3_s7_data.py` → `write_workbook.py` (S1–S7)
 → `refresh_r15_formatted.py` → `add_revision_sheets.py` (S8–S14) → `add_round2_sheets.py` (S15–S16).
-`add_revision_sheets.py` also reads three formatted spreadsheets prepared by hand from the outputs above
-(the selection comparison, the PTRS versus SNP panels and the formatted ancestry table). Needs `openpyxl`.
+Needs `openpyxl`.
 
 ## Environment and data
 
@@ -113,4 +112,4 @@ included. Scripts expect the working-directory layout they were run from:
 | `supp-tables/add_revision_sheets.py` | `supp_tables_rev/add_revision_sheets.py` |
 | `supp-tables/add_round2_sheets.py` | `supp_tables_rev/add_round2_sheets.py` |
 | `supp-tables/refresh_r15_formatted.py` | `supp_tables_rev/refresh_r15_formatted.py` |
-| `matched-genes/single_feature_blood_vs_celltypes.py` | `(reconstructed, see script header)` |
+| `matched-genes/single_feature_blood_vs_celltypes.py` | `matched_genes/` |
