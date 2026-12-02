@@ -51,6 +51,26 @@ The two `.R` workers are functionally identical after cleanup — both are
 fully parameterized via 10 positional args — and are kept as separate files
 purely for naming parity with the v4/v5 sbatch drivers.
 
+## Genotype-file fix (revision, 2026)
+
+Earlier versions of the four workers (`ptrs_score_groupC_v4*.R`, `ptrs_score_groupC_v5*.R`)
+aligned alleles by editing the cohort `.bim` and writing it back before `plink --score`.
+That step re-sorted the `.bim` by SNP name (`setkey()`), so its rows no longer matched the
+`.bed`, and every later score read from that file used mismatched genotypes.
+
+The current workers align each weight's effect allele to the `.bim` inside the per-gene score
+file instead (strand flips are handled there, and SNPs with incompatible alleles are dropped).
+The cohort `.bim`/`.bed` are only read. Model selection, weights and the three accumulators are
+unchanged. The sbatch drivers also record the `.bim` md5 before scoring and fail the job if it
+changes, and they report genes skipped because there was nothing to score.
+
+All PTRS in the revised manuscript were recomputed with these workers from restored, verified
+genotype files. `stage2_concat_rescore.R` rebuilt the per-feature tables for step 09: it is the
+same computation as the `*_unified.RMD` notebooks, but takes sample membership, the GACRS
+validation/train-test split and phenotypes from the earlier tables, so only the PTRS columns
+changed. The demo reference in `sample_data/expected_outputs/` was regenerated with the
+corrected worker.
+
 ## Environment setup
 
 Stage 1 is **R** + PLINK; Stage 2 is the `*_unified.RMD` notebooks (R Markdown).
@@ -97,11 +117,12 @@ heritability-QC-passing genes only.
 | File | Stage | Purpose |
 |---|---|---|
 | `ptrs_score_v4.sbatch` | 1 | Tissue (39 GTEx) SLURM array driver. Sets `COHORT` at the top, looks up per-tissue weight + transcript paths from the 6-column tissue TWAS path table, and invokes `ptrs_score_groupC_v4.R` once per tissue per chromosome. |
-| `ptrs_score_groupC_v4.R` | 1 | Tissue-mode worker. Picks the best FUSION model (top1 / lasso / enet / blup) by `cv.performance` p-value, with the groupC single-column path. Strand-flips / allele-swaps SNPs to match the weight file's effect allele, runs `plink --score` per gene, and writes `chr<chr>_<tissue>_all_data{,_keep,_sign}.rds`. |
+| `ptrs_score_groupC_v4.R` | 1 | Tissue-mode worker. Picks the best FUSION model (top1 / lasso / enet / blup) by `cv.performance` p-value, with the groupC single-column path. Aligns each weight's effect allele to the cohort BIM in the per-gene score file (strand flips handled there; the cohort `.bim`/`.bed` are never written), runs `plink --score` per gene, and writes `chr<chr>_<tissue>_all_data{,_keep,_sign}.rds`. |
 | `ptrs_score_v5.sbatch` | 1 | CT (17 OneK1K) SLURM array driver. Same shape as v4 but reads the 5-column CT TWAS path table and calls `ptrs_score_groupC_v5.R`. |
 | `ptrs_score_groupC_v5.R` | 1 | CT-mode worker. Functionally identical to v4.R; see header. |
 | `PTRS_allChr_score_gacrs_unified.RMD` | 2 | Concats per-chromosome RDS files for each feature, merges with GACRS phenotype, splits GACRS into 80% train+test / 20% validation (seed=42), writes per-feature CSVs, and runs validation-set feature selection to produce the focus list (`selected_*_all_case_gt_ctrl_keep.csv`). |
 | `PTRS_allChr_score_camp_unified.RMD` | 2 | Same concat step on the external cohort: CAMP+1KG (tissue) or CAMP+GTEx (CT). No train/test split — entire cohort is external validation. |
+| `stage2_concat_rescore.R` | 2 | Revision rescore: same concat and validation-set selection as the two RMDs, reusing the earlier sample split and phenotypes so only the PTRS columns change (see *Genotype-file fix*). |
 
 ## How to run
 
@@ -197,8 +218,8 @@ Each RDS is a data.table with `FID, IID, PHENO, CNT, CNT2, SCORE` where
   `focus_geneList_17CT/fdr_sig_genes_chr<chr>_<tissue>.txt` or
   `focus_geneList_39/fdr_sig_genes_chr<chr>_<tissue>.txt`
 - Cohort PLINK files (`<plink_basename><chr>.{bim,bed,fam}`).
-  **Note:** Stage 1 rewrites the cohort BIM in place to align A1/A2 with the
-  weight file's effect allele; keep a backup if you need the original.
+  Stage 1 only reads these files. The sbatch drivers record the `.bim` md5
+  before scoring and fail the job if it changed (see *Genotype-file fix* below).
 - PLINK binary at `${PROJECT_DIR}/plink`
 
 **Stage 2:**
@@ -247,7 +268,7 @@ unchanged; the P+T variant is purely additive.
 | `ptrs_score_v5_twas_pt.sbatch` | `ptrs_score_v5.sbatch` | CT driver; `GENE_LIST_TEMPLATE` → `TWAS/gene_pt_ct_new/twas_gene_lists/`, `OUTPUT_DIR` → `outputs_17CT_pt_*` |
 | `ptrs_score_groupC_v5_twas_pt.R` | `ptrs_score_groupC_v5.R` | CT worker; resolves the gene-list `{tissue}` token with the case-preserved cell-type name (weights-dir basename, e.g. `B_intermediate`) — P+T CT gene-list filenames are cased |
 
-The scoring loop (model selection, strand-flip / allele-swap, `plink --score`,
+The scoring loop (model selection, allele alignment, `plink --score`,
 the three `all_data{,_keep,_sign}` accumulators) is identical to the FOCUS
 workers — only the gene-list source and the output directory differ. The P+T
 variant writes to its own `outputs_*_pt_*` directories, so P+T and FOCUS
@@ -263,9 +284,8 @@ sbatch --export=ALL,COHORT=gacrs_1kg,PVAL=0_005 ptrs_score_v4_twas_pt.sbatch
 sbatch --export=ALL,COHORT=gacrs_1kg,PVAL=0_005 ptrs_score_v5_twas_pt.sbatch
 ```
 
-**Concurrency note:** the tissue and CT GACRS jobs both rewrite the same
-`GACRS_1kg/*.bim` in place. Do not run them at the same time — chain them with
-`--dependency=afterany` so only one job touches the shared BIM at a time.
+**Concurrency:** the workers no longer write to the cohort `.bim`, so tissue
+and cell-type jobs on the same cohort can run at the same time.
 
 ### Configuration matrix (P+T)
 

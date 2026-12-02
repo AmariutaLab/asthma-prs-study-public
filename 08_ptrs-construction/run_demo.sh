@@ -16,8 +16,8 @@
 #
 # The worker calls `${PROJECT_DIR}/./plink` via system(); this script points
 # PROJECT_DIR at a demo_run/ dir containing a `plink` symlink, so the real
-# worker runs verbatim. It also copies the genotype target into demo_run/ first,
-# because the worker rewrites the .bim in place (strand/allele harmonization).
+# worker runs verbatim. The genotype target is copied into demo_run/ so the
+# committed fileset is never used as a working directory.
 #
 # Tissue track only. The 17-cell-type (OneK1K) track is PENDING (see README).
 #
@@ -53,7 +53,7 @@ if [ -z "${PLINK_BIN}" ]; then echo "ERROR: plink not found (set PLINK=/path/to/
 
 # plink symlink so the worker's ${PROJECT_DIR}/./plink resolves
 ln -sf "${PLINK_BIN}" "${OUT}/plink"
-# copy the target genotypes (worker rewrites the .bim in place)
+# copy the target genotypes into the run directory
 for e in bed bim fam; do cp "${TARGET}.${e}" "${OUT}/target_chr1.${e}"; done
 
 export PROJECT_DIR="${OUT}"

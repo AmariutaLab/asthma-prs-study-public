@@ -15,8 +15,8 @@
 #   2. Picks the best model (top1 / lasso / enet / blup) by cv.performance
 #      p-value -- except for groupC tissues whose weights have a single column,
 #      where that column's beta is used directly
-#   3. Strand-flips / allele-swaps SNPs in the cohort BIM to match the
-#      effect-allele in the weight file, writes the updated BIM in place
+#   3. Aligns each weight's effect allele to the cohort BIM in the score file
+#      (strand flips handled there); the cohort .bim/.bed are never written
 #   4. Runs `plink --score` to get one per-sample SCORE per gene
 #   5. Sums those scores across genes, with three weighting variants:
 #        - all_data        : raw sum
@@ -244,46 +244,35 @@ for (i in 1:nrow(gtex_combine)) {
                 row.names = FALSE, col.names = FALSE, sep = "\t", quote = FALSE)
     print(head(Asthma_score_file))
 
-    # ------------------------------------------------------------------ strand fix
-    score <- fread(Asthma_score_file_path, header = FALSE)
-    colnames(score) <- c("SNP", "EFFECT_GTEX", "BETA")
-    # A1 = ALT (effect), A2 = REF in our cohort BIMs
-    colnames(bim_file) <- c("CHR", "SNP", "CM", "BP", "A1", "A2")
-
-    merged <- merge(bim_file, score, by = "SNP")
-    diff_both_count <- sum(merged$A1 != merged$EFFECT_GTEX &
-                           merged$A2 != merged$EFFECT_GTEX, na.rm = TRUE)
-    cat("Number of SNPs where both A1 and A2 != EFFECT_GTEX:", diff_both_count, "\n")
-
-    mismatch_idx <- !is.na(merged$EFFECT_GTEX) & merged$A1 != merged$EFFECT_GTEX
-
-    # Case 1: A2 == EFFECT_GTEX -> swap A1/A2
-    swap_idx <- mismatch_idx & merged$A2 == merged$EFFECT_GTEX
-    if (any(swap_idx)) {
-        merged[swap_idx, c("A1", "A2") := .(A2, A1)]
+    # ------------------------------------------- allele alignment (score file only)
+    # Align each weight's effect allele to the cohort BIM *in the score file*.
+    # The cohort .bim/.bed are never modified. (Earlier versions rewrote the .bim in
+    # place: setkey() re-sorted it by SNP, so it no longer matched the .bed rows.)
+    #   effect allele is A1 or A2 in the BIM        -> keep (plink counts that allele)
+    #   only its complement is A1/A2 (strand flip)  -> write the complement
+    #   neither                                      -> drop the SNP
+    score <- fread(Asthma_score_file_path, header = FALSE, colClasses = "character")
+    setnames(score, c("SNP", "EFFECT", "BETA"))
+    bim_al <- unique(bim_file[, .(SNP = V2, A1 = toupper(V5), A2 = toupper(V6))], by = "SNP")
+    sc <- merge(score, bim_al, by = "SNP", sort = FALSE)
+    eff     <- toupper(sc$EFFECT)
+    eff_cmp <- vapply(eff, flip_allele, character(1), USE.NAMES = FALSE)
+    direct  <- eff == sc$A1 | eff == sc$A2
+    flipped <- !direct & (eff_cmp == sc$A1 | eff_cmp == sc$A2)
+    sc[, EFFECT := ifelse(flipped, eff_cmp, eff)]
+    cat(sprintf("Allele alignment: %d direct | %d strand-flipped | %d dropped (incompatible alleles)\n",
+                sum(direct), sum(flipped), sum(!direct & !flipped)))
+    sc <- sc[direct | flipped]
+    if (nrow(sc) == 0) {
+        print("no allele-compatible SNPs for score file")
+        next
     }
-    # Case 2: otherwise strand-flip both
-    strand_flip_idx <- mismatch_idx & !swap_idx
-    if (any(strand_flip_idx)) {
-        merged[strand_flip_idx, A1 := EFFECT_GTEX]
-        merged[strand_flip_idx, A2 := sapply(EFFECT_GTEX, flip_allele)]
-    }
-
-    bim_updated <- merged[, .(CHR, SNP, CM, BP, A1, A2)]
-    merged2     <- merge(bim_updated, score, by = "SNP")
-    diff_both_count2 <- sum(merged2$A2 != merged2$EFFECT_GTEX &
-                            merged2$A1 != merged2$EFFECT_GTEX, na.rm = TRUE)
-    cat("Number of SNPs where both A2 and A1 != EFFECT_GTEX:", diff_both_count2, "\n")
-
-    # Update only overlapping SNPs in the cohort BIM and write it back in place
-    setkey(bim_file, SNP)
-    setkey(bim_updated, SNP)
-    bim_file[bim_updated, `:=`(A1 = i.A1, A2 = i.A2)]
-    fwrite(bim_file, bim_file_path, sep = "\t", col.names = FALSE)
+    fwrite(sc[, .(SNP, EFFECT, BETA)], Asthma_score_file_path,
+           sep = "\t", col.names = FALSE, quote = FALSE)
 
     # ----------------------------------------------------------------- PLINK score
     plink_command <- paste(
-        "${PROJECT_DIR}/./plink --bfile", plink_file,
+        Sys.getenv("PLINK", file.path(Sys.getenv("PROJECT_DIR"), "plink")), "--bfile", plink_file,
         "--out", paste0(output_dir, "/", gene_id, "_out"),
         "--score", Asthma_score_file_path,
         "1 2 3"
