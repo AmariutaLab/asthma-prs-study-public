@@ -50,7 +50,7 @@ def class_color(key):
         if key.startswith(pre): return CLASS_COLORS[cls]
     return CLASS_COLORS['TWAS']
 
-ROOT = Path(os.environ.get('FIG4_ROOT', '/Users/nancyh/Desktop/hartwell/gene_model/score/combine'))  # override with FIG4_ROOT env var
+ROOT = Path(os.environ.get('FIG4_ROOT', '/path/to/hartwell/gene_model/score/combine'))  # override with FIG4_ROOT env var
 PRED = ROOT / 'data' / 'predictions'
 FIGDIR = ROOT / 'figures'
 FIGDIR.mkdir(parents=True, exist_ok=True)

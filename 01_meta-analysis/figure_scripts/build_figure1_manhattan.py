@@ -49,7 +49,7 @@ mpl.rcParams["svg.fonttype"] = "none"
 # =============================================================================
 DATA_ROOT = Path(os.environ.get(
     "FIG1_DATA_ROOT",
-    "/Users/nancyh/Desktop/hartwell-asthma-main/local-computer-files/figure-1/data"))
+    "/path/to/hartwell-asthma/local-computer-files/figure-1/data"))
 
 META_SUMSTATS = Path(os.environ.get(
     "META_SUMSTATS", DATA_ROOT / "summary-stats" /

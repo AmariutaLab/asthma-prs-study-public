@@ -10,8 +10,8 @@ library(data.table)
 #                   the prior local pipeline (the marginal-alphas filter is
 #                   what the previous "p_value < 1" expression encoded — it
 #                   drops genes whose TWAS regression returned NA).
-#   Weights:        /expanse/.../gtex/weights/{v8_320EUR/META_<T>|v8_allEUR_<T>_blup}/<T>.<gene>.wgt.RDat
-#   Annotation:     /expanse/.../FOCUS/gene_annotation.txt.gz
+#   Weights:        /path/to/.../gtex/weights/{v8_320EUR/META_<T>|v8_allEUR_<T>_blup}/<T>.<gene>.wgt.RDat
+#   Annotation:     /path/to/.../FOCUS/gene_annotation.txt.gz
 #   N per tissue: 320 for every tissue (uniform).
 # ============================================================
 

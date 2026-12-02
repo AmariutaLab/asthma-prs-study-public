@@ -9,14 +9,14 @@
 # and writes:  celltype, snp, weight
 #
 # Paths/params via environment variables (defaults = local laptop layout):
-#     HARTWELL_ROOT   default /Users/nancyh/Desktop/hartwell
+#     HARTWELL_ROOT   default /path/to/hartwell
 #     MAFOCUS_DIR     default $HARTWELL_ROOT/FOCUS/ma-focus
 #     GENE            default HLA-DPB1   (cell-type panel focal gene; SYMBOL)
 #     METHOD          default blup
 #     CELLTYPES       comma-separated CamelCase cell-type dir names
 #     OUT_CSV         default $TMPDIR/hla_dpb1_onek1k_blup.csv
 
-root <- Sys.getenv("HARTWELL_ROOT", "/Users/nancyh/Desktop/hartwell")
+root <- Sys.getenv("HARTWELL_ROOT", "/path/to/hartwell")
 wdir <- Sys.getenv("MAFOCUS_DIR", file.path(root, "FOCUS/ma-focus"))
 gene <- Sys.getenv("GENE", "HLA-DPB1")
 meth <- Sys.getenv("METHOD", "blup")

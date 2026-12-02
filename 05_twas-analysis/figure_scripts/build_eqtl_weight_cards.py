@@ -36,7 +36,7 @@ matplotlib.rcParams["pdf.fonttype"] = 42
 # =============================================================================
 # CONFIG -- edit these paths for your environment
 # =============================================================================
-ROOT = Path(os.environ.get("HARTWELL_ROOT", "/Users/nancyh/Desktop/hartwell"))
+ROOT = Path(os.environ.get("HARTWELL_ROOT", "/path/to/hartwell"))
 # Default to the extracted CSV bundled next to this script (data/), so a fresh
 # clone renders out of the box; override with GSDMB_WEIGHTS_CSV to point at a
 # freshly re-extracted file (see extract_gtex_weights.R / data/README.md).

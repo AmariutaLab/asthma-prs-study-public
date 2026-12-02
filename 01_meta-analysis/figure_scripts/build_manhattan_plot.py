@@ -41,7 +41,7 @@ matplotlib.rcParams["ps.fonttype"] = 42
 # =============================================================================
 # CONFIG -- edit these paths for your environment (local laptop vs server)
 # =============================================================================
-ROOT = Path(os.environ.get("HARTWELL_ROOT", "/Users/nancyh/Desktop/hartwell"))
+ROOT = Path(os.environ.get("HARTWELL_ROOT", "/path/to/hartwell"))
 P_COMPLETE = Path(os.environ.get(
     "META_P_COMPLETE", ROOT / "Clumping" / "meta_analysis_p_complete.txt.gz"))
 SIG_GENES = Path(os.environ.get(

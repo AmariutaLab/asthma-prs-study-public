@@ -39,10 +39,10 @@ from openpyxl.utils import get_column_letter
 # =====================================================================
 # Config
 # =====================================================================
-ROOT = Path('/Users/nancyh/Desktop/asthma-prs-study-fresh/09_ptrs-unified_model-evaluation')
+ROOT = Path('/path/to/asthma-prs-study/09_ptrs-unified_model-evaluation')
 PRED = ROOT / 'data' / 'predictions'
 FIG  = ROOT / 'figures'
-DESKTOP = Path('/Users/nancyh/Desktop')
+DESKTOP = Path('/path/to')
 SUPP    = ROOT / 'supplement'; SUPP.mkdir(exist_ok=True)
 
 PVS   = ['5e-05', '5e-04', '0_005', '0_05']
@@ -51,7 +51,7 @@ MV_LABEL = {'tissue': 'GTEx tissue', 'ct': 'OneK1K cell type'}
 
 # =====================================================================
 # S1 — European-ancestry meta-analysis index variants (unchanged content)
-# Source: /Users/nancyh/Desktop/Table_S1_index_variants.xlsx sheet "Table S1"
+# Source: /path/to/Table_S1_index_variants.xlsx sheet "Table S1"
 # =====================================================================
 def build_s1():
     src = DESKTOP / 'Table_S1_index_variants.xlsx'
@@ -64,7 +64,7 @@ def build_s1():
 # =====================================================================
 # S2 — Gene-context pairs retained at each stage of TWAS and FOCUS fine-mapping
 #      (unchanged content — mirrors the paper's Table S2)
-# Source: /Users/nancyh/Desktop/Table_S4_finemapping_funnel.docx (stale filename;
+# Source: /path/to/Table_S4_finemapping_funnel.docx (stale filename;
 # the docx is the manuscript's paper Table S2 pre-renumbering).
 # =====================================================================
 def build_s2():

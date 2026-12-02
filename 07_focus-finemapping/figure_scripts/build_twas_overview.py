@@ -41,7 +41,7 @@ matplotlib.rcParams['ps.fonttype']  = 42
 # Defaults assume the local laptop layout. On the server, override either by
 # editing this block or by setting the corresponding environment variables.
 ROOT = Path(os.environ.get('HARTWELL_ROOT',
-                           '/Users/nancyh/Desktop/hartwell'))
+                           '/path/to/hartwell'))
 FOCUS_DIR = Path(os.environ.get('FOCUS_DIR', ROOT / 'FOCUS'))
 
 # FOCUS credible-set tables (one row per gene-context pair in the cred set).

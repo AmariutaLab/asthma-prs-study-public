@@ -32,8 +32,8 @@ EXPANSE; point `data/` at them (symlinks are simplest on the cluster):
 ```bash
 cd 05_twas-analysis/miami-plots
 mkdir -p data svg
-ln -s /expanse/lustre/projects/ddp412/n5huang/TWAS/TWAS_results    data/TWAS_tissue_results
-ln -s /expanse/lustre/projects/ddp412/n5huang/TWAS/TWAS_results_ct data/TWAS_celltype_results
+ln -s /path/to/project/TWAS/TWAS_results    data/TWAS_tissue_results
+ln -s /path/to/project/TWAS/TWAS_results_ct data/TWAS_celltype_results
 ```
 
 `twas_preprocessing.ipynb` globs:
