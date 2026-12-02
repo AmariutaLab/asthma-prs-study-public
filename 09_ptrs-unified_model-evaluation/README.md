@@ -1,5 +1,8 @@
 # 09 — Unified PRS + PTRS Model Evaluation
 
+> **Revision (2026).** The evaluation reported in the revised manuscript (corrected PTRS, two selection
+> procedures) is in [`revision/`](revision/). The notebooks here are the original-submission pipeline.
+
 Per-feature PTRS exploration (MA-FOCUS and TWAS P+T), PRS-CS/PRS-CSx
 evaluation, and the cross-modal integrated PRS + PTRS model evaluated on
 CAMP-only Balanced (64v64 × 100 bootstrap). All notebooks are hard-coded to
