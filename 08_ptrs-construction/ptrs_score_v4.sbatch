@@ -18,10 +18,10 @@
 #   camp_1k1k    outputs_39_focus_camp_1k1k          CAMP_onek1k/CAMP_onek1k_chr
 ################################################################################
 #SBATCH --job-name="ptrs_score_tissue"
-#SBATCH --chdir="/expanse/lustre/projects/ddp412/n5huang/gene_model/score_function/"
+#SBATCH --chdir="/path/to/working_dir"
 #SBATCH --output="%u.%x.%j.%a.stdout"
 #SBATCH --error="%u.%x.%j.%a.stderr"
-#SBATCH --account=csd832
+#SBATCH --account=YOUR_ACCOUNT
 #SBATCH --partition=shared
 #SBATCH --array=1-22
 #SBATCH --nodes=1
@@ -37,7 +37,7 @@ set -euo pipefail
 COHORT="${COHORT:-gacrs_1kg}"           # "gacrs_1kg" or "camp_1k1k"
 PVAL="${PVAL:-1}"                       # FDR/p-value tag used in output paths
 
-PROJECT_ROOT="/expanse/lustre/projects/ddp412/n5huang"
+PROJECT_ROOT="${PROJECT_ROOT:?set PROJECT_ROOT to the data and tool root}"
 SCRIPT_DIR="${PROJECT_ROOT}/gene_model/score_function"
 # -------------------------------------------------------------------------------
 
