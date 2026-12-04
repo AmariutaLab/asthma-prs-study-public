@@ -83,7 +83,7 @@ large and live on the server, so they are not committed. Requires: `pandas`,
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
-| `HARTWELL_ROOT` | `/Users/nancyh/Desktop/hartwell` | Base dir the other defaults hang off |
+| `HARTWELL_ROOT` | `/path/to/hartwell` | Base dir the other defaults hang off |
 | `GSDMB_WEIGHTS_CSV` | `$TMPDIR/gsdmb_blup4.csv` | Long CSV (`tissue, snp, weight`) from `05_twas-analysis/figure_scripts/extract_gtex_weights.R` |
 | `LDREF_BFILE` | `$HARTWELL_ROOT/TWAS/LDREF/1000G.EUR.17` | FUSION 1000G EUR LD reference prefix (chr17) |
 | `PLINK_BIN` | `$HARTWELL_ROOT/plink` | PLINK 1.9 binary |

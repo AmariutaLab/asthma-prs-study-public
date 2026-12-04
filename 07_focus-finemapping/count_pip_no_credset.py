@@ -23,7 +23,7 @@ import os
 from pathlib import Path
 import pandas as pd
 
-FOCUS_DIR = Path(os.environ.get("FOCUS_DIR", "/expanse/lustre/projects/ddp412/n5huang/FOCUS"))
+FOCUS_DIR = Path(os.environ.get("FOCUS_DIR", "/path/to/project/FOCUS"))
 PIP_THRESHOLD = 0.1
 
 MODALITIES = [

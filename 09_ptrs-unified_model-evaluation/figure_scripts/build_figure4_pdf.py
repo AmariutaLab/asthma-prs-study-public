@@ -17,7 +17,7 @@ import os
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-FIGDIR = Path(os.environ.get('FIG4_ROOT', '/Users/nancyh/Desktop/hartwell/gene_model/score/combine')) / 'figures'  # override with FIG4_ROOT env var
+FIGDIR = Path(os.environ.get('FIG4_ROOT', '/path/to/hartwell/gene_model/score/combine')) / 'figures'  # override with FIG4_ROOT env var
 OUT_PDF = FIGDIR / 'Figure4.pdf'
 
 # --- Sources ----------------------------------------------------------------

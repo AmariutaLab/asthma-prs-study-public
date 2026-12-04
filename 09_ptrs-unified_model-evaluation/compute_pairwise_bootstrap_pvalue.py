@@ -27,7 +27,7 @@ from sklearn.metrics import roc_auc_score
 # ============================================================
 # Config
 # ============================================================
-OUTPUT_ROOT = Path("/Users/nancyh/Desktop/asthma-prs-study-fresh/09_ptrs-unified_model-evaluation/data/predictions")
+OUTPUT_ROOT = Path("/path/to/asthma-prs-study/09_ptrs-unified_model-evaluation/data/predictions")
 BAL_N       = 64
 N_BOOT      = 100
 SEED_BASE   = 0  # per-iteration seed = SEED_BASE + i

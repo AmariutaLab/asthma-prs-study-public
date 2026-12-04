@@ -53,8 +53,8 @@ from sklearn.metrics import roc_auc_score
 # ============================================================
 # INPUT_ROOT / OUTPUT_ROOT (matches meta_model / integrated notebooks)
 # ============================================================
-INPUT_ROOT  = Path("/Users/nancyh/Desktop/hartwell/gene_model/score")
-OUTPUT_ROOT = Path("/Users/nancyh/Desktop/asthma-prs-study-fresh/09_ptrs-unified_model-evaluation/data/predictions")
+INPUT_ROOT  = Path("/path/to/hartwell/gene_model/score")
+OUTPUT_ROOT = Path("/path/to/asthma-prs-study/09_ptrs-unified_model-evaluation/data/predictions")
 
 FILES_DIR   = INPUT_ROOT / "files"
 PTRS_ROOT   = INPUT_ROOT / "combine" / "data" / "1"

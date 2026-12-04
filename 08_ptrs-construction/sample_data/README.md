@@ -14,14 +14,13 @@ the [`05_twas-analysis/`](../../05_twas-analysis/) demo.
 | `TranscriptsInWhole_BloodModel.demo.txt` | derived | the 12 gene ids (versioned), row-aligned with the TWAS z column. |
 | `Marginal_alphas_NEW_TWAS_Whole_Blood.demo.txt.gz` | **REAL (derived)** | per-gene TWAS z-scores from the [`05_twas-analysis/`](../../05_twas-analysis/) demo run (used to z-weight the summed score). |
 | `focus_geneList_39/chr1_Whole_Blood_gene_list_p1.txt` | derived | selected-gene list consumed by the worker (version-stripped ENSG ids). |
-| `expected_outputs/chr1_Whole_Blood_all_data{,_keep,_sign}.rds` | reference run | committed per-(chr, tissue) PTRS scores for regression comparison. |
+| `expected_outputs/chr1_Whole_Blood_all_data{,_keep,_sign}.rds` | reference run | committed per-(chr, tissue) PTRS scores for regression comparison. Regenerated with the corrected worker (see the 08 README, *Genotype-file fix*); the earlier reference came from the worker that rewrote the `.bim`. |
 
 The **genotype target** is not committed here — the runner reuses the public
 1000 Genomes EUR chr1 fileset from
 `../../05_twas-analysis/sample_data/LDREF/1000G.EUR.1` as a stand-in for the
-controlled-access cohort target (GACRS/CAMP). The worker rewrites the target
-`.bim` in place during allele harmonization, so the runner copies it into
-`demo_run/` first and never touches the committed copy.
+controlled-access cohort target (GACRS/CAMP). The runner copies it into `demo_run/`
+and scores the copy; the worker reads the `.bim` and never writes it.
 
 ## Notes on faithfulness
 

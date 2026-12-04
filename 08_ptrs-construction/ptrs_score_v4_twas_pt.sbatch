@@ -22,10 +22,10 @@
 #   camp_1k1k    outputs_39_pt_camp_1k1k_new      CAMP_onek1k/CAMP_onek1k_chr
 ################################################################################
 #SBATCH --job-name="ptrs_score_tissue_pt"
-#SBATCH --chdir="/expanse/lustre/projects/ddp412/n5huang/gene_model/score_function/"
+#SBATCH --chdir="/path/to/working_dir"
 #SBATCH --output="%u.%x.%j.%a.stdout"
 #SBATCH --error="%u.%x.%j.%a.stderr"
-#SBATCH --account=csd832
+#SBATCH --account=YOUR_ACCOUNT
 #SBATCH --partition=shared
 #SBATCH --array=1-22
 #SBATCH --nodes=1
@@ -41,7 +41,7 @@ set -euo pipefail
 COHORT="${COHORT:-gacrs_1kg}"           # "gacrs_1kg" or "camp_1k1k"
 PVAL="${PVAL:-1}"                       # FDR/p-value tag used in output paths
 
-PROJECT_ROOT="/expanse/lustre/projects/ddp412/n5huang"
+PROJECT_ROOT="${PROJECT_ROOT:?set PROJECT_ROOT to the data and tool root}"
 SCRIPT_DIR="${PROJECT_ROOT}/gene_model/score_function"
 # -------------------------------------------------------------------------------
 
@@ -93,6 +93,10 @@ echo "-------------------------------------------------------------------------"
 echo "Running ptrs_score_groupC_v4_twas_pt.R per tissue"
 echo "-------------------------------------------------------------------------"
 
+SKIPPED=(); FAILED=()
+BIM="${PLINK_BASENAME}${CHROMOSOME}.bim"
+BIM_MD5_BEFORE=$(md5sum "${BIM}" | cut -d" " -f1)
+echo "BIM guard: ${BIM} md5=${BIM_MD5_BEFORE}"
 for TISSUE in "${TISSUES[@]}"; do
     echo "-------------------------------------------------------------------------"
     echo ">>>>> Evaluating ${TISSUE}"
@@ -120,6 +124,7 @@ for TISSUE in "${TISSUES[@]}"; do
     echo "PANEL=${panel}"
     echo "--------------------------"
 
+    WORKER_ERR="$(mktemp)"; rc=0
     Rscript "${SCRIPT_DIR}/ptrs_score_groupC_v4_twas_pt.R" \
         "${CHROMOSOME}" \
         "${transcript_file}" \
@@ -130,8 +135,25 @@ for TISSUE in "${TISSUES[@]}"; do
         "${TISSUE}" \
         "${PVAL}" \
         "${PLINK_BASENAME}" \
-        "${GENE_LIST_TEMPLATE}"
+        "${GENE_LIST_TEMPLATE}" 2> "${WORKER_ERR}" || rc=$?
+    cat "${WORKER_ERR}" >&2
+    if (( rc != 0 )); then
+        if grep -qE "Gene list file not found|No significant genes found" "${WORKER_ERR}"; then
+            echo "SKIP ${TISSUE} chr${CHROMOSOME}: nothing to score"; SKIPPED+=("${TISSUE}")
+        else
+            echo "WORKER ERROR ${TISSUE} chr${CHROMOSOME} (exit ${rc})" >&2; FAILED+=("${TISSUE}")
+        fi
+    fi
+    rm -f "${WORKER_ERR}"
 done
+echo "skipped (nothing to score): ${#SKIPPED[@]} | worker errors: ${#FAILED[@]} ${FAILED[*]:-}"
+BIM_MD5_AFTER=$(md5sum "${BIM}" | cut -d" " -f1)
+if [[ "${BIM_MD5_AFTER}" != "${BIM_MD5_BEFORE}" ]]; then
+    echo "ERROR: ${BIM} changed during the run (${BIM_MD5_BEFORE} -> ${BIM_MD5_AFTER})" >&2
+    exit 1
+fi
+echo "BIM guard OK: ${BIM} unchanged"
+if (( ${#FAILED[@]} )); then echo "ERROR: worker failed for: ${FAILED[*]}" >&2; exit 1; fi
 
 echo "-------------------------------------------------------------------------"
 echo "Done!"

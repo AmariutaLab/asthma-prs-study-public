@@ -1,0 +1,12 @@
+cross_noprs focus_v1
+cross_pt focus_v1 onek1k
+cross_pt focus_v1 gtex
+cross_noprs focus_v2
+cross_pt focus_v2 onek1k
+cross_pt focus_v2 gtex
+cross_noprs overlap_v1
+cross_pt overlap_v1 onek1k
+cross_pt overlap_v1 gtex
+cross_noprs overlap_v2
+cross_pt overlap_v2 onek1k
+cross_pt overlap_v2 gtex

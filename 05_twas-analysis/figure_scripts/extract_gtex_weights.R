@@ -8,14 +8,14 @@
 #     tissue, snp, weight
 #
 # Paths/params via environment variables (defaults = local laptop layout):
-#     HARTWELL_ROOT   default /Users/nancyh/Desktop/hartwell
+#     HARTWELL_ROOT   default /path/to/hartwell
 #     WEIGHTS_DIR     default $HARTWELL_ROOT/TCSC_asthma/TCSC_weight_files/weights/v8_320EUR
 #     ENSG            default ENSG00000073605   (GSDMB, 17q21 asthma locus)
 #     METHOD          default blup
 #     TISSUES         comma-separated META_ tissue suffixes
 #     OUT_CSV         default $TMPDIR/gsdmb_blup4.csv
 
-root    <- Sys.getenv("HARTWELL_ROOT", "/Users/nancyh/Desktop/hartwell")
+root    <- Sys.getenv("HARTWELL_ROOT", "/path/to/hartwell")
 wdir    <- Sys.getenv("WEIGHTS_DIR",
                       file.path(root, "TCSC_asthma/TCSC_weight_files/weights/v8_320EUR"))
 ens     <- Sys.getenv("ENSG", "ENSG00000073605")

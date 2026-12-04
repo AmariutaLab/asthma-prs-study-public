@@ -1,0 +1,9 @@
+key	run	feature	modality	panel	threshold	score_dir	n_genes
+focus_v1__Esophagus_Muscularis	focus_v1	Esophagus_Muscularis	tissue	onek1k	1	08_rescore/outputs/outputs_39_focus_gacrs_1kg_new/1/Esophagus_Muscularis	135
+focus_v1__mait	focus_v1	mait	ct	gtex	1	08_rescore/outputs/outputs_17CT_focus_gacrs_1kg/1/mait	26
+focus_v2__Esophagus_Mucosa	focus_v2	Esophagus_Mucosa	tissue	onek1k	1	08_rescore/outputs/outputs_39_focus_gacrs_1kg_new/1/Esophagus_Mucosa	145
+focus_v2__cd4_tem	focus_v2	cd4_tem	ct	gtex	1	08_rescore/outputs/outputs_17CT_focus_gacrs_1kg/1/cd4_tem	23
+overlap_v1__Brain_Substantia_nigra	overlap_v1	Brain_Substantia_nigra	tissue	onek1k	0_005	overlap_focus_pt/outputs/outputs_39_overlap_gacrs_1kg_new/0_005/Brain_Substantia_nigra	19
+overlap_v1__cd4_ctl	overlap_v1	cd4_ctl	ct	gtex	5e-05	overlap_focus_pt/outputs/outputs_17CT_overlap_gacrs_1kg/5e-05/cd4_ctl	5
+overlap_v2__Adipose_Visceral_Omentum	overlap_v2	Adipose_Visceral_Omentum	tissue	onek1k	0_005	overlap_focus_pt/outputs/outputs_39_overlap_gacrs_1kg_new/0_005/Adipose_Visceral_Omentum	48
+overlap_v2__cd8_tcm	overlap_v2	cd8_tcm	ct	gtex	0_05	overlap_focus_pt/outputs/outputs_17CT_overlap_gacrs_1kg/0_05/cd8_tcm	20

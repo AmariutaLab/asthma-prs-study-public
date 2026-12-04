@@ -42,7 +42,7 @@ matplotlib.rcParams['ps.fonttype']  = 42
 # CONFIG -- edit these paths for your environment (local laptop vs server)
 # =============================================================================
 ROOT = Path(os.environ.get('HARTWELL_ROOT',
-                           '/Users/nancyh/Desktop/hartwell'))
+                           '/path/to/hartwell'))
 
 # Long CSV from extract_gtex_weights.R (tissue, snp, weight)
 WEIGHTS_CSV = Path(os.environ.get(
